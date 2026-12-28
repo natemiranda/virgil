@@ -1,45 +1,42 @@
-# virgil: a home server run like a small production system
+# virgil
 
-virgil is a Linux server I run at home. It gives me private versions of services people usually rent: an AI chat, a photo library, music, books, file storage and game servers. It is in daily use, with real data to protect, so I treat it as an operations project: access control, backups, monitoring, documentation and measured improvement.
+virgil is my home server. It runs a private AI chat, my photo library, music, books, file storage and a couple of game servers. I use it every day.
 
-*The layout, configuration and security details are left out on purpose.*
+I've left out the exact setup and security details since this page is public.
 
-## What it does
+## Setup
 
-| Area | How |
+| Area | What I use |
 | --- | --- |
 | System | Debian Linux, Docker Compose, systemd timers |
-| Access | Private and encrypted, for approved devices only |
-| Private AI | A language model running on the server's own graphics card |
-| Media and files | Self-hosted photo, music, book and file sharing apps |
-| Backups | Encrypted, every night, with daily, weekly and monthly copies, plus an offsite copy |
-| Monitoring | A status page checked every 2 minutes, a daily health report and a live dashboard |
+| Access | Private network, approved devices only |
+| AI chat | A language model running on the server's own graphics card |
+| Backups | Encrypted, every night, plus an offsite copy |
+| Monitoring | Status page, daily health report and a live dashboard |
 
-Each app gets only the access it needs.
+## Fixing the health report
 
-## A problem worth fixing: the alarm nobody reads
+The server writes a health report every morning. When I looked back through it, 48 of 59 days had a warning, and 47 of those were only about a pending update or restart. A real problem would have been easy to miss.
 
-The daily health report showed a warning on **48 of 59 days**. On 47 of those, the only cause was an update or a restart waiting. A warning that is always on gets ignored, so a real fault would have looked like any other day.
+I built a status page that shows yellow when something is waiting and red when something is broken. Then I tested the health check with 13 fake failures, and it caught all of them.
 
-The status page now separates "waiting" (yellow) from "broken" (red). The health check was then tested with 13 simulated faults and caught all of them.
+## Organizing it with 5S
 
-## Results
+5S is a workplace organization method from manufacturing. I'm interested in industrial engineering, so I tried it on the server.
 
-I used 5S, a method from industrial engineering, to organize the server and measured before and after.
-
-| Measure | Before | After |
+| | Before | After |
 | --- | --- | --- |
 | Addresses to remember | 9 | 1 |
-| Services covered by the daily check | 4 of 11 | 11 of 11 |
-| Services with written update and undo steps | 1 of 11 | 11 of 11 |
-| Time to restore the AI chat from backup | Never tested | 30.6 seconds (one test) |
+| Services in the daily check | 4 of 11 | 11 of 11 |
+| Services with update and undo steps written down | 1 of 11 | 11 of 11 |
+| Time to restore the AI chat from backup | never tested | 30.6 seconds, one test |
 
-## What I learned
+## Things that went wrong
 
-- **Safe by default beats remembering.** The backup once relied on a list of folders to include, and some were missed. Now it covers whole areas and lists only what to skip.
-- **Test the alarm, not only the system.** The old check could miss a dead app while another was healthy.
-- **"It opens" does not prove a restore worked.** One app started normally with an empty database. Recovery checks now look at the data itself.
+- The backup used a list of folders, and a few never made it onto the list. Now it copies everything except what I tell it to skip.
+- The health report could miss an app that was down as long as another one was up. Now it checks each one.
+- While testing a restore, an app opened fine with an empty database. Now I check that the data is there too.
 
-## How it was built
+## Use of AI
 
-I set the goals and rules, make the decisions and approve every change. I used Claude, an AI assistant, for much of the hands-on work, including scripts, configuration, testing and documentation. The server runs without it.
+I decide what gets built and approve the changes. Claude did a lot of the hands-on work, including scripts, configuration, testing and documentation. The server doesn't need it to run.
